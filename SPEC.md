@@ -147,8 +147,8 @@ private mission.
 Issuance uses configured instance identity, never Host. `POST /api/auth/agent-token`
 authenticates a passport-signed payload containing `passport_id`, millisecond `ts`,
 `nonce`, `aud`, optional `ttl` and proof purpose. Minting permits ±90 seconds skew,
-burns the nonce for 180 seconds before key lookup/signature verification, checks
-passport eligibility and operational stops, then attaches an active public mission
+looks up the passport key and verifies the signature, then burns the nonce for 180
+seconds, checks passport eligibility and operational stops, then attaches an active public mission
 reference. Minted lifetime defaults to 300 seconds and clamps to 60–900 seconds.
 
 **Note:** token issuance allows an arbitrary restricted audience string, not just
@@ -449,9 +449,9 @@ responses to `{decision:unavailable}`; other token failures to `invalid_token`.
 It validates answer shape but does not verify a receipt or independently verify
 HTTP proof. A returned receipt string is not yet verified evidence.
 
-**Note:** infrastructure kill reads follow `readKillState`'s configured fail posture
-(default fail-open, `KILL_SWITCH_FAIL_CLOSED` opt-in). Suspension and counting errors
-ultimately fail the route closed as `cannot_count`. A claimed unconditional promise
+**Note:** the live check reads kill and suspension state fail-closed, whatever the
+instance's `KILL_SWITCH_FAIL_CLOSED` setting; unreadable stop state or counting errors
+fail the route closed as `cannot_count`. A claimed unconditional promise
 that every infrastructure outage enforces a stop would exceed the code.
 
 ### Public response metadata
@@ -607,7 +607,8 @@ rate-store behavior. The corpus omits some environmental inputs:
   `lookup/*` MUST instead use its explicit `lookupState.rateAllowed`.
   The production check key is `ratelimit:mandate-check:<clientIp>`, with an atomic
   increment and 60-second expiry set when no TTL exists, allowing counts <= 30;
-  Redis exceptions allow the request. The fixture does not test these counters.
+  the limiter fails closed: an unreadable limiter returns 503
+  `verification_unavailable`. The fixture does not test these counters.
 - `transportResponses` records decoded JSON bodies or raw string bodies, media
   types, and `error:offline`. An offline entry MUST throw. JSON bodies MUST be
   reconstructed with compact JSON.stringify spelling for represented byte-size

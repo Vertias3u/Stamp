@@ -1,0 +1,22 @@
+PASS check/inside verified
+PASS check/peek verified
+PASS check/shape verified
+PASS check/invalid_proof verified
+PASS check/unsigned_intent verified
+NOT RUN check/cannot_count cannot safely cause storage or counter failure from outside
+NOT RUN check/not_found random UUID proved invalid_proof before lookup; requires issuer-signed pass for absent mandate
+NOT RUN check/not_started requires owner-prepared mandate ID and pre-change door pass; see runbook
+NOT RUN check/trial requires owner-prepared mandate ID and pre-change door pass; see runbook
+NOT RUN check/invalid_passport requires ownership change after mint; retired key usually fails invalid_proof first
+NOT RUN check/mandate_changed requires owner-prepared mandate ID and pre-change door pass; see runbook
+PASS check/clause verified
+PASS check/currency verified
+PASS check/amount_without_currency verified
+PASS check/per_act verified
+PASS check/total verified
+PASS check/count verified
+PASS check/replay verified
+NOT RUN check/revoked requires owner-prepared mandate ID and pre-change door pass; see runbook
+NOT RUN check/expired requires owner-prepared mandate ID and pre-change door pass; see runbook
+NOT RUN check/stopped optional PassControl stop adapter disabled
+SUMMARY PASS=12 FAIL=0 NOT RUN=9 TOTAL=21
